@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KisanGuide - Smart Farmer Knowledge Portal</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        kisan: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        earth: {
+                            amber: '#d97706',
+                            light: '#fef3c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth transitions and scrollbar hiding for mobile horizontal scrolls */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tab-active {
+            border-bottom: 3px solid #15803d;
+            color: #15803d;
+            font-weight: 700;
+            background-color: #f0fdf4;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        input[type="range"] {
+            accent-color: #15803d;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-kisan-900 via-kisan-800 to-kisan-700 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-400 text-kisan-900 flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-seedling text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">KisanGuide</h1>
+                    <p id="ui-subtitle" class="text-[11px] sm:text-xs text-kisan-100 font-medium mt-0.5">Farmer Knowledge Portal</p>
+                </div>
+            </div>
+
+            <!-- Language Toggle -->
+            <button id="langToggle" onclick="toggleLanguage()" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-2 rounded-xl border border-white/25 text-xs sm:text-sm font-semibold">
+                <i class="fa-solid fa-language text-amber-300 text-base"></i>
+                <span id="langLabel">Hinglish</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-5 flex-1 w-full space-y-6">
+
+        <!-- Hero Search & Category Filter Bar -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div>
+                    <h2 id="ui-hero-title" class="text-base sm:text-lg font-bold text-slate-800">Select a Crop for Complete Guide</h2>
+                    <p id="ui-hero-desc" class="text-xs sm:text-sm text-slate-500">Growth timeline, pest medicine dosage, fertilizers & profit calculator.</p>
+                </div>
+                <!-- Search Input -->
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="filterCrops()" placeholder="Search crop..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-kisan-600 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="categoryFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Crop Selector Cards Grid -->
+        <section>
+            <div id="cropGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Active Crop Detailed View -->
+        <section id="cropDetailSection" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden fade-in">
+            <!-- Selected Crop Banner -->
+            <div id="detailBanner" class="bg-gradient-to-r from-kisan-800 to-kisan-600 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="detailIconBox" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl sm:text-4xl shadow-inner shrink-0">
+                        🌱
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="detailName" class="text-2xl sm:text-3xl font-extrabold">Cotton (Kapas)</h2>
+                            <span id="detailSeasonBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-900">Kharif</span>
+                        </div>
+                        <p id="detailMeta" class="text-kisan-100 text-xs sm:text-sm mt-1">Duration: 150-180 Days • Maharashtra Major Cash Crop</p>
+                    </div>
+                </div>
+                <div class="flex gap-3 text-center">
+                    <div class="bg-black/20 rounded-xl px-3.5 py-2 min-w-[90px]">
+                        <p id="lbl-est-cost" class="text-[10px] uppercase tracking-wider text-kisan-100 font-semibold">Cost / Acre</p>
+                        <p id="detailBaseCost" class="text-base sm:text-lg font-extrabold text-amber-300">₹28,500</p>
+                    </div>
+                    <div class="bg-black/20 rounded-xl px-3.5 py-2 min-w-[90px]">
+                        <p id="lbl-est-yield" class="text-[10px] uppercase tracking-wider text-kisan-100 font-semibold">Avg Yield</p>
+                        <p id="detailBaseYield" class="text-base sm:text-lg font-extrabold text-white">10 Qtl</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex border-b border-slate-200 overflow-x-auto no-scrollbar bg-slate-50/70">
+                <button onclick="switchTab('overview')" id="tab-overview" class="tab-active flex-1 min-w-[130px] py-3.5 px-4 text-xs sm:text-sm font-semibold text-slate-600 flex items-center justify-center gap-2 transition whitespace-nowrap">
+                    <i class="fa-solid fa-timeline"></i> <span id="tab-lbl-overview">Overview & Growth</span>
+                </button>
+                <button onclick="switchTab('medicine')" id="tab-medicine" class="flex-1 min-w-[130px] py-3.5 px-4 text-xs sm:text-sm font-semibold text-slate-600 flex items-center justify-center gap-2 transition whitespace-nowrap">
+                    <i class="fa-solid fa-flask-vial"></i> <span id="tab-lbl-medicine">Medicine & Care</span>
+                </button>
+                <button onclick="switchTab('cost')" id="tab-cost" class="flex-1 min-w-[140px] py-3.5 px-4 text-xs sm:text-sm font-semibold text-slate-600 flex items-center justify-center gap-2 transition whitespace-nowrap">
+                    <i class="fa-solid fa-calculator"></i> <span id="tab-lbl-cost">Cost & Profit Calc</span>
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="p-4 sm:p-6">
+                
+                <!-- TAB 1: Overview & Growth Stages -->
+                <div id="content-overview" class="space-y-6 fade-in">
+                    <!-- Key Soil/Water/Season Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-200 text-amber-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-mound"></i></div>
+                            <div>
+                                <p id="lbl-soil" class="text-xs font-bold uppercase text-amber-700">Ideal Soil</p>
+                                <p id="detailSoil" class="text-sm font-semibold text-slate-800 mt-0.5">-</p>
+                            </div>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-sky-200 text-sky-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-droplet"></i></div>
+                            <div>
+                                <p id="lbl-water" class="text-xs font-bold uppercase text-sky-700">Water Requirement</p>
+                                <p id="detailWater" class="text-sm font-semibold text-slate-800 mt-0.5">-</p>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-200 text-emerald-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-cloud-sun"></i></div>
+                            <div>
+                                <p id="lbl-sowing" class="text-xs font-bold uppercase text-emerald-700">Sowing Time</p>
+                                <p id="detailSowing" class="text-sm font-semibold text-slate-800 mt-0.5">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Growth Timeline -->
+                    <div>
+                        <h3 id="lbl-timeline-heading" class="text-base sm:text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-seedling text-kisan-700"></i> Crop Growth Stage Timeline
+                        </h3>
+                        <div id="growthTimeline" class="relative border-l-4 border-kisan-200 ml-4 space-y-6 pb-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Medicine, Fertilizer & Pest Information -->
+                <div id="content-medicine" class="hidden space-y-6 fade-in">
+                    <!-- Mandatory Advisory Alert -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-2xl p-4 flex items-start gap-3 shadow-sm">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-xl mt-0.5 shrink-0"></i>
+                        <div>
+                            <h4 id="lbl-advisory-title" class="text-sm font-bold text-amber-900">Important Advisory (Krishi Kendra)</h4>
+                            <p id="lbl-advisory-text" class="text-xs sm:text-sm text-amber-800 mt-0.5">
+                                Always consult your local Krishi Kendra / agricultural officer before applying chemical pesticides or fertilizers. Dosage may vary by soil test and pest severity.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Pest & Disease Medicines -->
+                    <div>
+                        <h3 id="lbl-pest-heading" class="text-base sm:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-bug text-red-600"></i> Common Pests, Diseases & Medicines
+                        </h3>
+                        <div id="pestGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Fertilizer Schedule -->
+                    <div>
+                        <h3 id="lbl-fert-heading" class="text-base sm:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-leaf text-kisan-700"></i> Recommended Fertilizers (Per Acre)
+                        </h3>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead class="bg-kisan-50 text-kisan-900 uppercase text-[11px] font-bold">
+                                    <tr>
+                                        <th class="px-4 py-3" id="th-fert-name">Fertilizer</th>
+                                        <th class="px-4 py-3" id="th-fert-dose">Dosage / Acre</th>
+                                        <th class="px-4 py-3" id="th-fert-time">Timing</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fertilizerTableBody" class="divide-y divide-slate-200 bg-white">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Safety Precautions -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5">
+                        <h4 id="lbl-safety-title" class="text-sm sm:text-base font-bold text-amber-400 flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-shield-halved"></i> Spray Safety Precautions
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+                            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
+                                <i class="fa-solid fa-mask-face text-amber-300 text-lg"></i>
+                                <span id="safe-1">Wear Mask & Gloves</span>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
+                                <i class="fa-solid fa-sun text-amber-300 text-lg"></i>
+                                <span id="safe-2">Spray Morning / Evening</span>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
+                                <i class="fa-solid fa-wind text-amber-300 text-lg"></i>
+                                <span id="safe-3">Spray With Wind</span>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
+                                <i class="fa-solid fa-hands-bubbles text-amber-300 text-lg"></i>
+                                <span id="safe-4">Wash Hands After</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Cost Detail & Profit Calculator -->
+                <div id="content-cost" class="hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left: Interactive Calculator Controls -->
+                        <div class="lg:col-span-5 bg-kisan-50 border border-kisan-200 rounded-2xl p-4 sm:p-5 space-y-5">
+                            <div>
+                                <h3 id="lbl-calc-title" class="text-base sm:text-lg font-extrabold text-kisan-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-calculator text-kisan-700"></i> Profit Calculator
+                                </h3>
+                                <p id="lbl-calc-sub" class="text-xs text-kisan-700 mt-0.5">Adjust acres, expected yield, and mandi price to estimate profit.</p>
+                            </div>
+
+                            <!-- Acres Input -->
+                            <div class="bg-white rounded-xl p-3.5 border border-kisan-200">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="calcAcres" id="lbl-acres" class="text-xs sm:text-sm font-bold text-slate-700">Land Area (Acres)</label>
+                                    <span id="valAcres" class="px-2.5 py-0.5 rounded-lg bg-kisan-100 text-kisan-800 font-extrabold text-sm">1 Acre</span>
+                                </div>
+                                <input type="range" id="calcAcres" min="0.5" max="20" step="0.5" value="1" oninput="updateCalculator()" class="w-full">
+                                <div class="flex justify-between text-[10px] text-slate-400 font-semibold mt-1">
+                                    <span>0.5</span><span>5</span><span>10</span><span>15</span><span>20</span>
+                                </div>
+                            </div>
+
+                            <!-- Yield Input -->
+                            <div class="bg-white rounded-xl p-3.5 border border-kisan-200">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="calcYield" id="lbl-yield-input" class="text-xs sm:text-sm font-bold text-slate-700">Yield per Acre (<span class="unit-label">Quintal</span>)</label>
+                                    <input type="number" id="calcYield" step="0.5" min="1" oninput="updateCalculator()" class="w-20 text-right font-extrabold text-sm border border-slate-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-kisan-600 outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Market Price Input -->
+                            <div class="bg-white rounded-xl p-3.5 border border-kisan-200">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="calcPrice" id="lbl-price-input" class="text-xs sm:text-sm font-bold text-slate-700">Mandi Price (₹ / <span class="unit-label">Quintal</span>)</label>
+                                    <input type="number" id="calcPrice" step="100" min="100" oninput="updateCalculator()" class="w-24 text-right font-extrabold text-sm border border-slate-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-kisan-600 outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Reset Button -->
+                            <button onclick="resetCalculatorDefaults()" class="w-full py-2.5 rounded-xl bg-white hover:bg-kisan-100 text-kisan-800 border border-kisan-300 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-left"></i> <span id="lbl-reset">Reset to Average Estimate</span>
+                            </button>
+                        </div>
+
+                        <!-- Right: Results & Visual Bars -->
+                        <div class="lg:col-span-7 space-y-5">
+                            <!-- Summary KPI Cards -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="bg-red-50 border border-red-200 rounded-2xl p-4">
+                                    <p id="lbl-res-cost" class="text-[11px] font-bold uppercase text-red-700">Total Cost</p>
+                                    <p id="resTotalCost" class="text-xl sm:text-2xl font-extrabold text-red-800 mt-1">₹0</p>
+                                </div>
+                                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                                    <p id="lbl-res-rev" class="text-[11px] font-bold uppercase text-sky-700">Est. Revenue</p>
+                                    <p id="resRevenue" class="text-xl sm:text-2xl font-extrabold text-sky-800 mt-1">₹0</p>
+                                </div>
+                                <div id="profitCard" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                                    <p id="lbl-res-profit" class="text-[11px] font-bold uppercase text-emerald-700">Net Profit</p>
+                                    <p id="resProfit" class="text-xl sm:text-2xl font-extrabold text-emerald-800 mt-1">₹0</p>
+                                </div>
+                            </div>
+
+                            <!-- Visual Breakdown Chart Bars -->
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                                <h4 id="lbl-chart-title" class="text-sm font-bold text-slate-800">Visual Cost vs. Revenue Breakdown</h4>
+                                
+                                <div class="space-y-3">
+                                    <!-- Cost Bar -->
+                                    <div>
+                                        <div class="flex justify-between text-xs font-semibold mb-1">
+                                            <span id="bar-lbl-cost" class="text-red-700">Total Investment</span>
+                                            <span id="barValCost" class="text-slate-700">₹0</span>
+                                        </div>
+                                        <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div id="barCost" class="h-full bg-red-500 rounded-full transition-all duration-500" style="width: 40%"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Revenue Bar -->
+                                    <div>
+                                        <div class="flex justify-between text-xs font-semibold mb-1">
+                                            <span id="bar-lbl-rev" class="text-sky-700">Total Revenue</span>
+                                            <span id="barValRev" class="text-slate-700">₹0</span>
+                                        </div>
+                                        <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div id="barRev" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Profit Bar -->
+                                    <div>
+                                        <div class="flex justify-between text-xs font-semibold mb-1">
+                                            <span id="bar-lbl-profit" class="text-emerald-700">Net Profit / Loss</span>
+                                            <span id="barValProfit" class="text-slate-700">₹0</span>
+                                        </div>
+                                        <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div id="barProfit" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 60%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p id="profitMarginText" class="text-xs font-semibold text-slate-600 pt-2 border-t border-slate-100"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Per-Acre Cost Breakdown Table -->
+                    <div>
+                        <h3 id="lbl-table-heading" class="text-base sm:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-receipt text-amber-600"></i> Detailed Cost Breakdown (<span id="costAcresLabel">1 Acre</span>)
+                        </h3>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead class="bg-slate-100 text-slate-700 uppercase text-[11px] font-bold">
+                                    <tr>
+                                        <th class="px-4 py-3" id="th-expense">Expense Category</th>
+                                        <th class="px-4 py-3 text-right" id="th-per-acre">Per Acre (₹)</th>
+                                        <th class="px-4 py-3 text-right" id="th-total">Total Selected (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="costTableBody" class="divide-y divide-slate-200 bg-white">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                                <tfoot class="bg-kisan-50 font-extrabold text-kisan-900">
+                                    <tr>
+                                        <td class="px-4 py-3" id="tf-total">Total Estimated Cost</td>
+                                        <td class="px-4 py-3 text-right" id="tfPerAcre">₹0</td>
+                                        <td class="px-4 py-3 text-right" id="tfTotal">₹0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-5 px-4 text-xs mt-10">
+        <p class="font-semibold text-slate-200">KisanGuide • Smart Agriculture Knowledge Portal</p>
+        <p class="mt-1">Built for Indian Farmers (Maharashtra & Pan-India). Estimates vary by district, weather & mandi rates.</p>
+    </footer>
+
+    <!-- Application Data & Logic -->
+    <script>
+        // Current State
+        let currentLang = 'en'; // 'en' or 'hi' (Hinglish)
+        let currentCategory = 'all';
+        let selectedCropId = 'cotton';
+        let activeTab = 'overview';
+
+        // UI Translations Dictionary
+        const uiText = {
+            en: {
+                subtitle: "Farmer Knowledge Portal",
+                langBtn: "Hinglish",
+                heroTitle: "Select a Crop for Complete Guide",
+                heroDesc: "Growth timeline, pest medicine dosage, fertilizers & profit calculator.",
+                searchPlaceholder: "Search crop (e.g. Cotton, Onion)...",
+                estCost: "Cost / Acre",
+                estYield: "Avg Yield",
+                tabOverview: "Overview & Growth",
+                tabMedicine: "Medicine & Care",
+                tabCost: "Cost & Profit Calc",
+                soil: "Ideal Soil",
+                water: "Water Requirement",
+                sowing: "Sowing Time",
+                timelineHeading: "Crop Growth Stage Timeline",
+                advisoryTitle: "Important Advisory (Consult Krishi Kendra)",
+                advisoryText: "Always consult your local Krishi Kendra / agricultural officer before applying chemical pesticides or fertilizers. Dosage may vary by soil test and pest severity.",
+                pestHeading: "Common Pests, Diseases & Medicines",
+                fertHeading: "Recommended Fertilizers (Per Acre)",
+                thFertName: "Fertilizer",
+                thFertDose: "Dosage / Acre",
+                thFertTime: "Timing",
+                safetyTitle: "Spray Safety Precautions",
+                safe1: "Wear Mask & Gloves",
+                safe2: "Spray Morning / Evening",
+                safe3: "Spray With Wind",
+                safe4: "Wash Hands After",
+                calcTitle: "Profit Calculator",
+                calcSub: "Adjust acres, expected yield, and mandi price to estimate profit.",
+                acres: "Land Area (Acres)",
+                yieldInput: "Yield per Acre",
+                priceInput: "Mandi Price",
+                reset: "Reset to Average Estimate",
+                resCost: "Total Cost",
+                resRev: "Est. Revenue",
+                resProfit: "Net Profit",
+                chartTitle: "Visual Cost vs. Revenue Breakdown",
+                barCost: "Total Investment",
+                barRev: "Total Revenue",
+                barProfit: "Net Profit / Loss",
+                tableHeading: "Detailed Cost Breakdown",
+                thExpense: "Expense Category",
+                thPerAcre: "Per Acre (₹)",
+                thTotal: "Total Selected (₹)",
+                tfTotal: "Total Estimated Cost",
+                categories: {
+                    all: "All Crops",
+                    Kharif: "Kharif",
+                    Rabi: "Rabi",
+                    Cash: "Cash Crops",
+                    Vegetable: "Vegetables"
+                }
+            },
+            hi: {
+                subtitle: "Kisan Jankari Portal",
+                langBtn: "English",
+                heroTitle: "Fasal chunein aur poori jankari dekhein",
+                heroDesc: "Growth stages, dawai/khad ki matra aur munafa calculator.",
+                searchPlaceholder: "Fasal khojein (e.g. Kapas, Pyaaz)...",
+                estCost: "Kharcha / Acre",
+                estYield: "Ausat Utpadan",
+                tabOverview: "Jankari & Growth",
+                tabMedicine: "Dawai & Khad",
+                tabCost: "Kharcha & Munafa",
+                soil: "Sahi Mitti (Soil)",
+                water: "Paani ki Zarurat",
+                sowing: "Buwai ka Samay",
+                timelineHeading: "Fasal Growth Stage Timeline",
+                advisoryTitle: "Zaroori Salah (Krishi Kendra se poochein)",
+                advisoryText: "Koi bhi keetnashak (pesticide) ya khad dalne se pehle apne nazdeeki Krishi Kendra ya krishi adhikari se salah zaroor lein.",
+                pestHeading: "Mukhya Keede, Rog aur Dawai",
+                fertHeading: "Sifarish ki gayi Khad (Prati Acre)",
+                thFertName: "Khad ka Naam",
+                thFertDose: "Matra / Acre",
+                thFertTime: "Kab Daalein",
+                safetyTitle: "Spray Karte Samay Savdhani",
+                safe1: "Mask aur Gloves pehnein",
+                safe2: "Subah ya Shaam spray karein",
+                safe3: "Hawa ki disha mein spray",
+                safe4: "Baad mein haath dhoyein",
+                calcTitle: "Munafa Calculator",
+                calcSub: "Acre, utpadan aur mandi bhav badal kar munafa dekhein.",
+                acres: "Zameen (Acres)",
+                yieldInput: "Utpadan prati Acre",
+                priceInput: "Mandi Bhav",
+                reset: "Average par Reset karein",
+                resCost: "Kul Kharcha",
+                resRev: "Kul Aamdani",
+                resProfit: "Shuddh Munafa",
+                chartTitle: "Kharcha vs Aamdani Chart",
+                barCost: "Kul Lagat",
+                barRev: "Kul Aamdani",
+                barProfit: "Shuddh Munafa / Nuksan",
+                tableHeading: "Kharch ka Poora Hisaab",
+                thExpense: "Kharch ki Mad",
+                thPerAcre: "Prati Acre (₹)",
+                thTotal: "Kul Kharch (₹)",
+                tfTotal: "Kul Anumanit Kharcha",
+                categories: {
+                    all: "Sabhi Fasalein",
+                    Kharif: "Kharif",
+                    Rabi: "Rabi",
+                    Cash: "Nagdi Fasalein",
+                    Vegetable: "Sabziyan"
+                }
+            }
+        };
+
+        // Detailed Crops Dataset (Maharashtra & India focused)
+        const cropsData = [
+            {
+                id: 'cotton',
+                icon: '☁️',
+                category: ['Kharif', 'Cash'],
+                seasonBadge: 'Kharif',
+                name: { en: 'Cotton (Kapas)', hi: 'Kapas (Cotton)' },
+                meta: { en: '150–180 Days • Vidarbha & Marathwada Major Crop', hi: '150–180 Din • Maharashtra ki Mukhya Fasal' },
+                soil: { en: 'Deep Black Cotton Soil (Regur), well-drained', hi: 'Kaali bhari mitti (Black soil), paani nikalne wali' },
+                water: { en: 'Medium (600–800 mm), critical at flowering/boll stage', hi: 'Madhyam (600–800 mm), phool aur bonde ke samay zaroori' },
+                sowing: { en: 'June – July (After good monsoon rain)', hi: 'June – July (Achhi baarish ke baad)' },
+                unit: { en: 'Quintal', hi: 'Quintal' },
+                avgYield: 10,
+                avgPrice: 7200,
+                stages: [
+                    { name: { en: 'Land Prep & Sowing', hi: 'Khet Taiyari & Buwai' }, days: 'Day 0–15', desc: { en: 'Deep ploughing, add FYM compost, sow Bt cotton seeds at 90x60 cm spacing.', hi: 'Gehri jutai karein, gobar khad milayein, 90x60 cm doori par buwai karein.' } },
+                    { name: { en: 'Vegetative Growth', hi: 'Badhwar Avastha' }, days: 'Day 15–50', desc: { en: 'Weeding, hoeing, and first top-dressing of Urea. Watch for sucking pests.', hi: 'Nidai-gudai karein, pehli Urea khad dein. Ras chusak keedon par nazar rakhein.' } },
+                    { name: { en: 'Flowering & Square Formation', hi: 'Phool aur Bonde Banna' }, days: 'Day 50–90', desc: { en: 'Crucial irrigation & micronutrient spray. Monitor Pink Bollworm traps.', hi: 'Halki sinchai aur micronutrient spray karein. Gulabi sundi ke liye trap lagayein.' } },
+                    { name: { en: 'Boll Development & Picking', hi: 'Kapas Chugai (Harvest)' }, days: 'Day 120–180', desc: { en: 'Pick dry, fully opened bolls in 3–4 rounds during morning hours.', hi: 'Poore khile hue bonde subah ke samay 3–4 baar mein chunein.' } }
+                ],
+                pests: [
+                    { name: { en: 'Pink Bollworm (Gulabi Sundi)', hi: 'Gulabi Sundi (Pink Bollworm)' }, type: 'Insect', med: 'Emamectin Benzoate 5% SG / Profenophos 50% EC', dose: '0.5 g/L (10g per pump)', timing: { en: 'At square/flowering stage when moths seen in trap', hi: 'Phool aane par ya trap mein keede dikhne par' } },
+                    { name: { en: 'Sucking Pests (Aphids, Jassids, Thrips)', hi: 'Ras Chusak Keede (Mava, Tudtude)' }, type: 'Insect', med: 'Imidacloprid 17.8% SL or Neem Oil 1500 ppm', dose: '0.5 ml/L (Imida) or 3 ml/L (Neem)', timing: { en: 'Early vegetative stage (20–40 days)', hi: 'Buwai ke 20–40 din baad' } },
+                    { name: { en: 'Bacterial Blight / Leaf Spot', hi: 'Patti Dhabba / Zalsa Rog' }, type: 'Disease', med: 'Copper Oxychloride 50% WP', dose: '2.5 g/L water', timing: { en: 'During humid/rainy weather on symptoms', hi: 'Baarish ya nami wale mausam mein lakshan dikhne par' } }
+                ],
+                fertilizers: [
+                    { name: 'FYM (Organic Compost)', dose: '4–5 Tons', timing: { en: 'During land preparation', hi: 'Buwai se pehle khet taiyari mein' } },
+                    { name: 'DAP / 10:26:26 (Basal)', dose: '50 kg (1 Bag)', timing: { en: 'At sowing time', hi: 'Buwai ke samay' } },
+                    { name: 'Urea (1st & 2nd Dose)', dose: '45 kg x 2', timing: { en: '30 days & 60 days after sowing', hi: 'Buwai ke 30 aur 60 din baad' } },
+                    { name: 'MOP (Potash)', dose: '25 kg', timing: { en: 'During flowering stage', hi: 'Phool aane ke samay' } }
+                ],
+                costs: [
+                    { item: { en: 'Seeds (Bt Cotton Packets)', hi: 'Beej (Bt Cotton)' }, amount: 1800 },
+                    { item: { en: 'Land Prep / Tractor', hi: 'Khet Taiyari / Tractor' }, amount: 4500 },
+                    { item: { en: 'Fertilizers & Compost', hi: 'Khad aur Gobar Khad' }, amount: 5200 },
+                    { item: { en: 'Pesticides & Medicines', hi: 'Dawai / Keetnashak' }, amount: 4000 },
+                    { item: { en: 'Irrigation / Electricity', hi: 'Sinchai / Paani' }, amount: 2500 },
+                    { item: { en: 'Labor (Sowing, Weeding)', hi: 'Majdoori (Buwai, Nidai)' }, amount: 5500 },
+                    { item: { en: 'Harvesting (Kapas Chugai)', hi: 'Kapas Chugai Kharch' }, amount: 5000 }
+                ]
+            },
+            {
+                id: 'soybean',
+                icon: '🫘',
+                category: ['Kharif'],
+                seasonBadge: 'Kharif',
+                name: { en: 'Soybean', hi: 'Soybean' },
+                meta: { en: '95–105 Days • High Protein Oilseed Crop', hi: '95–105 Din • Maharashtra ki Mukhya Kharif Fasal' },
+                soil: { en: 'Medium to heavy black well-drained soil (pH 6–7)', hi: 'Madhyam se bhari kaali mitti, paani nikalne wali' },
+                water: { en: 'Low–Medium (450–600 mm), mostly rainfed', hi: 'Kam se Madhyam (450–600 mm), baarish adharit' },
+                sowing: { en: 'Mid-June – Early July', hi: '15 June – 10 July' },
+                unit: { en: 'Quintal', hi: 'Quintal' },
+                avgYield: 9,
+                avgPrice: 4600,
+                stages: [
+                    { name: { en: 'Seed Treatment & Sowing', hi: 'Beej Sanskar & Buwai' }, days: 'Day 0–10', desc: { en: 'Treat seeds with Rhizobium & Trichoderma before sowing on BBF furrows.', hi: 'Buwai se pehle Rhizobium aur Trichoderma se beej sanskar karein.' } },
+                    { name: { en: 'Vegetative & Weed Control', hi: 'Badhwar & Kharpatwar Niyantran' }, days: 'Day 15–35', desc: { en: 'Apply post-emergence herbicide at 15–20 days to keep field clean.', hi: '15–20 din par ghas nashak (herbicide) ya nidai karein.' } },
+                    { name: { en: 'Flowering & Pod Filling', hi: 'Phool & Phali Bharna' }, days: 'Day 40–75', desc: { en: 'Critical stage for moisture. Spray 19:19:19 water-soluble fertilizer.', hi: 'Phali bharne par paani ki kami na hone dein. 19:19:19 ka spray karein.' } },
+                    { name: { en: 'Harvesting & Threshing', hi: 'Katai & Threshing' }, days: 'Day 95–105', desc: { en: 'Harvest when 90% leaves turn yellow and pods rattle on shaking.', hi: '90% patte peele padne aur phali sukhne par katai karein.' } }
+                ],
+                pests: [
+                    { name: { en: 'Girdle Beetle (Chakri Bhunga)', hi: 'Chakri Bhunga (Girdle Beetle)' }, type: 'Insect', med: 'Profenophos 50% EC or Thiamethoxam', dose: '1.5 ml/L water', timing: { en: 'When rings seen on petioles/stems', hi: 'Tane par gol nishan dikhne par turant' } },
+                    { name: { en: 'Stem Fly & Semilooper', hi: 'Tana Makhi & Unt Sundi' }, type: 'Insect', med: 'Chlorantraniliprole 18.5% SC (Coragen)', dose: '0.3 ml/L water', timing: { en: 'At vegetative to flowering stage', hi: 'Badhwar ya phool aane par' } },
+                    { name: { en: 'Rust & Yellow Mosaic', hi: 'Tambhera & Peela Rog' }, type: 'Disease', med: 'Tebuconazole 25.9% EC', dose: '1 ml/L water', timing: { en: 'First sign of yellowing/rust spots', hi: 'Patte par peele/lal dhabbe dikhte hi' } }
+                ],
+                fertilizers: [
+                    { name: 'SSP (Single Super Phosphate)', dose: '150 kg (3 Bags)', timing: { en: 'At sowing (provides Sulphur too)', hi: 'Buwai ke samay (Sulphur milta hai)' } },
+                    { name: 'Urea', dose: '25 kg', timing: { en: 'At sowing (Starter dose)', hi: 'Buwai ke samay' } },
+                    { name: '19:19:19 (Foliar)', dose: '1 kg', timing: { en: 'Spray at 35–40 days (Flowering)', hi: '35–40 din par spray karein' } }
+                ],
+                costs: [
+                    { item: { en: 'Seeds (30 kg / Acre)', hi: 'Beej (30 kg)' }, amount: 2800 },
+                    { item: { en: 'Land Prep / Tractor', hi: 'Khet Taiyari / Tractor' }, amount: 3000 },
+                    { item: { en: 'Fertilizers & Bio-culture', hi: 'Khad aur Beej Sanskar' }, amount: 2600 },
+                    { item: { en: 'Herbicides & Medicines', hi: 'Ghas nashak & Dawai' }, amount: 2400 },
+                    { item: { en: 'Irrigation (if dry spell)', hi: 'Sinchai (zarurat par)' }, amount: 1000 },
+                    { item: { en: 'Labor & Weeding', hi: 'Majdoori aur Nidai' }, amount: 2500 },
+                    { item: { en: 'Harvesting & Threshing', hi: 'Katai aur Threshing' }, amount: 3200 }
+                ]
+            },
+            {
+                id: 'sugarcane',
+                icon: '🎋',
+                category: ['Cash'],
+                seasonBadge: 'Annual',
+                name: { en: 'Sugarcane (Ganna)', hi: 'Ganna (Sugarcane)' },
+                meta: { en: '12–14 Months • Western Maharashtra & Marathwada', hi: '12–14 Mahine • Sabse Badi Nagdi Fasal' },
+                soil: { en: 'Deep fertile loamy to black soil with good drainage', hi: 'Gehri upjau kaali ya domat mitti' },
+                water: { en: 'High (1800–2200 mm) – Drip irrigation best', hi: 'Zyada (1800–2200 mm) – Drip sinchai sabse behtar' },
+                sowing: { en: 'Adsali: July–Aug | Suru: Jan–Feb', hi: 'Adsali: July–Aug | Suru: Jan–Feb' },
+                unit: { en: 'Ton', hi: 'Ton' },
+                avgYield: 50,
+                avgPrice: 3150,
+                stages: [
+                    { name: { en: 'Planting (Setts Treatment)', hi: 'Ganna Lagai & Beej Sanskar' }, days: 'Day 0–35', desc: { en: 'Plant 2-eye budded setts after dipping in Carbendazim solution.', hi: '2 aankh wale gulle Carbendazim mein bhigo kar lagayein.' } },
+                    { name: { en: 'Tillering Stage', hi: 'Futava (Tillering)' }, days: 'Day 35–120', desc: { en: 'Heavy sprouting of shoots. Regular irrigation & Urea split dose.', hi: 'Naye kalle nikalte hain. Niyamit paani aur Urea ki khurak dein.' } },
+                    { name: { en: 'Grand Growth & Earthing Up', hi: 'Badhwar & Mitti Chadhana' }, days: 'Day 120–270', desc: { en: 'Main cane elongation phase. Perform heavy earthing up (Bandhani).', hi: 'Ganne ki lambai badhti hai. Mitti chadhayein (Bandhani karein).' } },
+                    { name: { en: 'Maturity & Harvesting', hi: 'Pakna aur Katai' }, days: 'Day 360–420', desc: { en: 'Stop water 15 days prior. Harvest when Brix reading reaches 18–20%.', hi: 'Katai se 15 din pehle paani band karein.' } }
+                ],
+                pests: [
+                    { name: { en: 'Early Shoot Borer', hi: 'Kallu Kide (Shoot Borer)' }, type: 'Insect', med: 'Chlorantraniliprole 18.5% SC (Drenching)', dose: '150 ml/Acre in 400L water', timing: { en: '30–60 days after planting', hi: 'Lagai ke 30–60 din baad' } },
+                    { name: { en: 'White Grub (Humni)', hi: 'Humni Kida (White Grub)' }, type: 'Insect', med: 'Metarhizium anisopliae (Bio) or Fipronil', dose: '2 kg Bio / Acre with FYM', timing: { en: 'Monsoon onset (May–June)', hi: 'Pehli baarish ke samay (May–June)' } },
+                    { name: { en: 'Red Rot (Lal Sadna)', hi: 'Lal Sadna (Red Rot)' }, type: 'Disease', med: 'Carbendazim 50% WP (Preventive)', dose: '1 g/L water for sett dip', timing: { en: 'At planting stage', hi: 'Lagai se pehle beej sanskar mein' } }
+                ],
+                fertilizers: [
+                    { name: 'Urea (Split 4 doses)', dose: '220 kg Total', timing: { en: 'Planting, 45d, 90d, 135d', hi: 'Lagai, 45, 90 aur 135 din par' } },
+                    { name: 'DAP / SSP', dose: '100 kg (2 Bags)', timing: { en: 'At planting & earthing up', hi: 'Lagai aur mitti chadhate samay' } },
+                    { name: 'MOP (Potash)', dose: '80 kg', timing: { en: 'Basal + earthing up', hi: 'Lagai aur mitti chadhate samay' } }
+                ],
+                costs: [
+                    { item: { en: 'Seed Setts (Ganna Beej)', hi: 'Ganna Beej (Setts)' }, amount: 12000 },
+                    { item: { en: 'Land Prep & Deep Ploughing', hi: 'Khet Taiyari & Tractor' }, amount: 7500 },
+                    { item: { en: 'Fertilizers & Micronutrients', hi: 'Khad & Gobar Khad' }, amount: 11000 },
+                    { item: { en: 'Pesticides & Bio-agents', hi: 'Dawai & Humni Niyantran' }, amount: 4500 },
+                    { item: { en: 'Irrigation & Electricity', hi: 'Paani / Bijli / Drip' }, amount: 8000 },
+                    { item: { en: 'Labor (Planting & Bandhani)', hi: 'Majdoori (Lagai, Bandhani)' }, amount: 12000 },
+                    { item: { en: 'Harvesting (Usually mill paid)', hi: 'Katai (Aksar karkhana deta hai)' }, amount: 5000 }
+                ]
+            },
+            {
+                id: 'wheat',
+                icon: '🌾',
+                category: ['Rabi'],
+                seasonBadge: 'Rabi',
+                name: { en: 'Wheat (Gehu)', hi: 'Gehu (Wheat)' },
+                meta: { en: '115–130 Days • Major Winter Cereal Crop', hi: '115–130 Din • Mukhya Rabi Fasal' },
+                soil: { en: 'Well-drained clay loam or medium black soil', hi: 'Domat ya madhyam kaali mitti' },
+                water: { en: 'Medium (450–600 mm, 5–6 irrigations)', hi: 'Madhyam (5–6 sinchai zaroori)' },
+                sowing: { en: 'November (Optimum cool weather)', hi: 'November (Thanda mausam)' },
+                unit: { en: 'Quintal', hi: 'Quintal' },
+                avgYield: 18,
+                avgPrice: 2550,
+                stages: [
+                    { name: { en: 'Sowing & Germination', hi: 'Buwai & Ankuran' }, days: 'Day 0–20', desc: { en: 'Sow at 4–5 cm depth using seed drill (40 kg/acre).', hi: 'Seed drill se 4–5 cm gehrai par buwai karein (40 kg/acre).' } },
+                    { name: { en: 'CRI Stage (Crown Root)', hi: 'CRI Avastha (Pehla Paani)' }, days: 'Day 20–25', desc: { en: 'Most critical first irrigation! Apply remaining Urea top-dress.', hi: 'Sabse zaroori pehli sinchai! Baaki Urea is samay dein.' } },
+                    { name: { en: 'Tillering & Ear Emergence', hi: 'Kalle & Baali Nikalna' }, days: 'Day 40–80', desc: { en: 'Provide timely irrigation at 45, 65, and 85 days.', hi: '45, 65 aur 85 din par samay se paani dein.' } },
+                    { name: { en: 'Milking & Harvesting', hi: 'Daana Pakna & Katai' }, days: 'Day 100–130', desc: { en: 'Harvest when grains become hard and golden yellow.', hi: 'Daana sakht aur sunahra peela hone par katai karein.' } }
+                ],
+                pests: [
+                    { name: { en: 'Aphids (Mava)', hi: 'Mava (Aphids)' }, type: 'Insect', med: 'Thiamethoxam 25% WG', dose: '0.2 g/L water', timing: { en: 'When colonies seen on earheads', hi: 'Baali par keede dikhne par' } },
+                    { name: { en: 'Rust (Gerua / Tambhera)', hi: 'Gerua Rog (Rust)' }, type: 'Disease', med: 'Propiconazole 25% EC', dose: '1 ml/L water', timing: { en: 'On orange/yellow powder spots', hi: 'Patton par peela/lal powder dikhne par' } },
+                    { name: { en: 'Broadleaf Weeds', hi: 'Chaudi Patti Kharpatwar' }, type: 'Weed', med: 'Metsulfuron Methyl 20% WP', dose: '8 g/Acre', timing: { en: '30–35 days after sowing', hi: 'Buwai ke 30–35 din baad' } }
+                ],
+                fertilizers: [
+                    { name: 'DAP', dose: '50 kg (1 Bag)', timing: { en: 'At sowing', hi: 'Buwai ke samay' } },
+                    { name: 'Urea (Split 2 doses)', dose: '45 kg x 2', timing: { en: 'Day 21 (CRI) & Day 45', hi: '21 din aur 45 din par' } },
+                    { name: 'Zinc Sulphate', dose: '10 kg', timing: { en: 'At sowing if soil deficient', hi: 'Buwai ke samay' } }
+                ],
+                costs: [
+                    { item: { en: 'Seeds (40 kg / Acre)', hi: 'Beej (40 kg)' }, amount: 2200 },
+                    { item: { en: 'Land Prep / Tractor', hi: 'Khet Taiyari / Tractor' }, amount: 3000 },
+                    { item: { en: 'Fertilizers', hi: 'Khad (DAP, Urea)' }, amount: 2800 },
+                    { item: { en: 'Herbicides & Medicines', hi: 'Ghas nashak & Dawai' }, amount: 1200 },
+                    { item: { en: 'Irrigation (5–6 times)', hi: 'Sinchai (5–6 baar)' }, amount: 2000 },
+                    { item: { en: 'Labor', hi: 'Majdoori' }, amount: 1800 },
+                    { item: { en: 'Harvesting (Harvester)', hi: 'Katai (Harvester machine)' }, amount: 2500 }
+                ]
+            },
+            {
+                id: 'onion',
+                icon: '🧅',
+                category: ['Rabi', 'Vegetable', 'Cash'],
+                seasonBadge: 'Rabi / Kharif',
+                name: { en: 'Onion (Pyaaz)', hi: 'Pyaaz (Kanda)' },
+                meta: { en: '110–130 Days • Nashik & Pune Belt Cash Crop', hi: '110–130 Din • Nashik & Maharashtra ki Khaas Fasal' },
+                soil: { en: 'Sandy loam to medium black well-drained soil', hi: 'Bhurbhuri domat ya madhyam kaali mitti' },
+                water: { en: 'Regular light irrigation (Drip/Sprinkler best)', hi: 'Halki niyamit sinchai (Drip behtar hai)' },
+                sowing: { en: 'Rabi: Nov–Dec | Kharif: June–July', hi: 'Rabi: Nov–Dec | Kharif: June–July' },
+                unit: { en: 'Quintal', hi: 'Quintal' },
+                avgYield: 100,
+                avgPrice: 1800,
+                stages: [
+                    { name: { en: 'Nursery Preparation', hi: 'Paudhshala (Nursery)' }, days: 'Day 0–45', desc: { en: 'Grow seedlings on raised beds for 40–45 days.', hi: 'Uthi hui kyari (raised bed) par 40–45 din paudh taiyar karein.' } },
+                    { name: { en: 'Transplanting', hi: 'Ropai (Transplanting)' }, days: 'Day 45–55', desc: { en: 'Transplant seedlings at 15x10 cm spacing.', hi: '15x10 cm ki doori par paudh ki ropai karein.' } },
+                    { name: { en: 'Bulb Development', hi: 'Kanda Badhne ki Avastha' }, days: 'Day 60–100', desc: { en: 'Control Thrips strictly! Give Potash & Sulphur for size & storage.', hi: 'Thrips se bachayein! Size aur storage ke liye Potash aur Sulphur dein.' } },
+                    { name: { en: 'Harvesting & Curing', hi: 'Nikasi & Sukhana' }, days: 'Day 110–130', desc: { en: 'Harvest when 50% tops fall over. Shade-dry for 10 days.', hi: '50% patte girne par nikal lein aur chhaon mein sukhayein.' } }
+                ],
+                pests: [
+                    { name: { en: 'Thrips (Kharda/Mava)', hi: 'Thrips (Kharda Rog)' }, type: 'Insect', med: 'Fipronil 5% SC or Spinosad 45% SC', dose: '1.5 ml/L (Fipronil)', timing: { en: 'Weekly monitoring from 20 days after transplant', hi: 'Ropai ke 20 din baad har hafte dekhein' } },
+                    { name: { en: 'Purple Blotch (Karpa)', hi: 'Karpa (Purple Blotch)' }, type: 'Disease', med: 'Mancozeb 75% WP or Azoxystrobin', dose: '2.5 g/L water', timing: { en: 'Cloudy weather / dew drops', hi: 'Badal ya os wale mausam mein' } }
+                ],
+                fertilizers: [
+                    { name: 'FYM (Well-rotted)', dose: '6–8 Tons', timing: { en: 'Before bed preparation', hi: 'Ropai se pehle' } },
+                    { name: '10:26:26 + Sulphur', dose: '100 kg + 15 kg', timing: { en: 'Basal dose at transplanting', hi: 'Ropai ke samay' } },
+                    { name: '00:52:34 (Water Soluble)', dose: '2 kg (Foliar/Drip)', timing: { en: 'At bulb formation (60 days)', hi: 'Kanda bante samay (60 din)' } }
+                ],
+                costs: [
+                    { item: { en: 'Seeds (3–4 kg / Acre)', hi: 'Beej (3–4 kg)' }, amount: 6500 },
+                    { item: { en: 'Land Prep & Beds', hi: 'Khet Taiyari & Bed Banana' }, amount: 5000 },
+                    { item: { en: 'Fertilizers & Sulphur', hi: 'Khad & Sulphur' }, amount: 6500 },
+                    { item: { en: 'Fungicides & Thrips Spray', hi: 'Dawai / Karpa-Thrips' }, amount: 7000 },
+                    { item: { en: 'Irrigation (Drip/Power)', hi: 'Sinchai / Paani' }, amount: 3000 },
+                    { item: { en: 'Transplanting & Weeding Labor', hi: 'Ropai & Nidai Majdoori' }, amount: 11000 },
+                    { item: { en: 'Harvesting, Cutting & Bags', hi: 'Nikasi, Katai & Bori' }, amount: 9000 }
+                ]
+            },
+            {
+                id: 'tomato',
+                icon: '🍅',
+                category: ['Vegetable', 'Cash'],
+                seasonBadge: 'All Season',
+                name: { en: 'Tomato (Tamatar)', hi: 'Tamatar (Tomato)' },
+                meta: { en: '110–140 Days • High-Value Vegetable Crop', hi: '110–140 Din • Zyada Munafe wali Sabzi' },
+                soil: { en: 'Well-drained sandy loam to medium black (pH 6–7)', hi: 'Paani nikalne wali domat ya kaali mitti' },
+                water: { en: 'Drip irrigation strongly recommended', hi: 'Drip sinchai sabse behtar' },
+                sowing: { en: 'Kharif: June–July | Rabi: Oct–Nov', hi: 'Kharif: June–July | Rabi: Oct–Nov' },
+                unit: { en: 'Crate (20kg)', hi: 'Crate (20kg)' },
+                avgYield: 750,
+                avgPrice: 220,
+                stages: [
+                    { name: { en: 'Nursery & Mulching', hi: 'Nursery & Mulching' }, days: 'Day 0–25', desc: { en: 'Grow healthy seedlings in cocopeat trays. Lay plastic mulch.', hi: 'Tray mein paudh taiyar karein aur khet mein mulching paper lagayein.' } },
+                    { name: { en: 'Transplanting & Staking', hi: 'Ropai & Baans Bandhana' }, days: 'Day 25–50', desc: { en: 'Install bamboo/wire staking to keep plants upright.', hi: 'Paudhe ko sahara dene ke liye baans aur taar lagayein.' } },
+                    { name: { en: 'Flowering & Fruit Set', hi: 'Phool & Phal Lagna' }, days: 'Day 50–80', desc: { en: 'Spray Boron + Calcium to prevent fruit cracking and blossom rot.', hi: 'Phal phatne se bachane ke liye Calcium aur Boron spray karein.' } },
+                    { name: { en: 'Multiple Pickings', hi: 'Todai (Harvesting)' }, days: 'Day 75–140', desc: { en: 'Harvest at breaker/pink stage for long transport.', hi: 'Halka lal hone par todai karein.' } }
+                ],
+                pests: [
+                    { name: { en: 'Fruit Borer (Phal Sundi)', hi: 'Phal Sundi (Fruit Borer)' }, type: 'Insect', med: 'Emamectin Benzoate / Chlorantraniliprole', dose: '0.4 g/L or 0.3 ml/L', timing: { en: 'At flowering and small fruit stage', hi: 'Phool aur chhote phal aane par' } },
+                    { name: { en: 'Leaf Curl Virus (Whitefly)', hi: 'Marod Rog (Leaf Curl)' }, type: 'Disease', med: 'Yellow sticky traps + Diafenthiuron', dose: '1 g/L water (Control vector)', timing: { en: 'Preventive from Day 15', hi: 'Shuruat se whitefly rokein' } },
+                    { name: { en: 'Early & Late Blight', hi: 'Ageti / Pacheti Karpa' }, type: 'Disease', med: 'Cymoxanil + Mancozeb (Curzate)', dose: '2 g/L water', timing: { en: 'During humid/rainy conditions', hi: 'Baarish/os ke samay' } }
+                ],
+                fertilizers: [
+                    { name: 'Basal (10:26:26 + Neem cake)', dose: '100 kg + 100 kg', timing: { en: 'Before laying mulch', hi: 'Mulching se pehle' } },
+                    { name: '19:19:19 (Drip Fertigation)', dose: '3 kg / 2 days', timing: { en: 'Vegetative stage (Day 15–40)', hi: 'Badhwar ke samay' } },
+                    { name: 'Calcium Nitrate + Boron', dose: '5 kg + 500 g', timing: { en: 'Fruit development stage', hi: 'Phal banne ke samay' } }
+                ],
+                costs: [
+                    { item: { en: 'Hybrid Seedlings (Trays)', hi: 'Hybrid Paudh (Trays)' }, amount: 12000 },
+                    { item: { en: 'Land Prep, Mulch & Drip', hi: 'Khet Taiyari & Mulch Paper' }, amount: 14000 },
+                    { item: { en: 'Staking (Bamboo & Wire)', hi: 'Baans aur Taar (Staking)' }, amount: 16000 },
+                    { item: { en: 'Water-Soluble Fertilizers', hi: 'Khad (Drip Fertigation)' }, amount: 14000 },
+                    { item: { en: 'Medicines & Sprays', hi: 'Dawai / Karpa-Sundi' }, amount: 12000 },
+                    { item: { en: 'Labor (Weeding, Tying)', hi: 'Majdoori (Bandhai, Nidai)' }, amount: 12000 },
+                    { item: { en: 'Picking & Crates Handling', hi: 'Todai aur Mandi Kharch' }, amount: 10000 }
+                ]
+            }
+        ];
+
+        // Utility: Format INR Currency
+        function formatINR(num) {
+            return '₹' + Math.round(num).toLocaleString('en-IN');
+        }
+
+        // Toggle Language
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'hi' : 'en';
+            applyTranslations();
+            renderCategories();
+            renderCropGrid();
+            renderCropDetail();
+        }
+
+        // Apply UI Static Translations
+        function applyTranslations() {
+            const t = uiText[currentLang];
+            document.getElementById('ui-subtitle').innerText = t.subtitle;
+            document.getElementById('langLabel').innerText = t.langBtn;
+            document.getElementById('ui-hero-title').innerText = t.heroTitle;
+            document.getElementById('ui-hero-desc').innerText = t.heroDesc;
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+            document.getElementById('lbl-est-cost').innerText = t.estCost;
+            document.getElementById('lbl-est-yield').innerText = t.estYield;
+            document.getElementById('tab-lbl-overview').innerText = t.tabOverview;
+            document.getElementById('tab-lbl-medicine').innerText = t.tabMedicine;
+            document.getElementById('tab-lbl-cost').innerText = t.tabCost;
+            document.getElementById('lbl-soil').innerText = t.soil;
+            document.getElementById('lbl-water').innerText = t.water;
+            document.getElementById('lbl-sowing').innerText = t.sowing;
+            document.getElementById('lbl-timeline-heading').innerHTML = `<i class="fa-solid fa-seedling text-kisan-700"></i> ${t.timelineHeading}`;
+            document.getElementById('lbl-advisory-title').innerText = t.advisoryTitle;
+            document.getElementById('lbl-advisory-text').innerText = t.advisoryText;
+            document.getElementById('lbl-pest-heading').innerHTML = `<i class="fa-solid fa-bug text-red-600"></i> ${t.pestHeading}`;
+            document.getElementById('lbl-fert-heading').innerHTML = `<i class="fa-solid fa-leaf text-kisan-700"></i> ${t.fertHeading}`;
+            document.getElementById('th-fert-name').innerText = t.thFertName;
+            document.getElementById('th-fert-dose').innerText = t.thFertDose;
+            document.getElementById('th-fert-time').innerText = t.thFertTime;
+            document.getElementById('lbl-safety-title').innerHTML = `<i class="fa-solid fa-shield-halved"></i> ${t.safetyTitle}`;
+            document.getElementById('safe-1').innerText = t.safe1;
+            document.getElementById('safe-2').innerText = t.safe2;
+            document.getElementById('safe-3').innerText = t.safe3;
+            document.getElementById('safe-4').innerText = t.safe4;
+            document.getElementById('lbl-calc-title').innerHTML = `<i class="fa-solid fa-calculator text-kisan-700"></i> ${t.calcTitle}`;
+            document.getElementById('lbl-calc-sub').innerText = t.calcSub;
+            document.getElementById('lbl-acres').innerText = t.acres;
+            document.getElementById('lbl-reset').innerText = t.reset;
+            document.getElementById('lbl-res-cost').innerText = t.resCost;
+            document.getElementById('lbl-res-rev').innerText = t.resRev;
+            document.getElementById('lbl-res-profit').innerText = t.resProfit;
+            document.getElementById('lbl-chart-title').innerText = t.chartTitle;
+            document.getElementById('bar-lbl-cost').innerText = t.barCost;
+            document.getElementById('bar-lbl-rev').innerText = t.barRev;
+            document.getElementById('bar-lbl-profit').innerText = t.barProfit;
+            document.getElementById('th-expense').innerText = t.thExpense;
+            document.getElementById('th-per-acre').innerText = t.thPerAcre;
+            document.getElementById('th-total').innerText = t.thTotal;
+            document.getElementById('tf-total').innerText = t.tfTotal;
+        }
+
+        // Render Category Filter Pills
+        function renderCategories() {
+            const container = document.getElementById('categoryFilters');
+            const cats = uiText[currentLang].categories;
+            container.innerHTML = Object.keys(cats).map(key => {
+                const isActive = currentCategory === key;
+                return `<button onclick="setCategory('${key}')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition border ${
+                    isActive 
+                    ? 'bg-kisan-700 text-white border-kisan-700 shadow-sm' 
+                    : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                }">${cats[key]}</button>`;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            renderCategories();
+            renderCropGrid();
+        }
+
+        function filterCrops() {
+            renderCropGrid();
+        }
+
+        // Render Crop Selector Grid
+        function renderCropGrid() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const grid = document.getElementById('cropGrid');
+
+            const filtered = cropsData.filter(crop => {
+                const matchCat = currentCategory === 'all' || crop.category.includes(currentCategory);
+                const matchQuery = !query || 
+                    crop.name.en.toLowerCase().includes(query) || 
+                    crop.name.hi.toLowerCase().includes(query) ||
+                    crop.seasonBadge.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-6 text-slate-500 text-sm font-medium">No crops found matching your search.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(crop => {
+                const isSelected = crop.id === selectedCropId;
+                return `
+                    <button onclick="selectCrop('${crop.id}')" class="text-left p-3.5 rounded-2xl border-2 transition-all active:scale-95 flex flex-col items-center text-center gap-2 ${
+                        isSelected 
+                        ? 'bg-kisan-50 border-kisan-600 shadow-md ring-2 ring-kisan-200' 
+                        : 'bg-white border-slate-200 hover:border-kisan-400 hover:shadow-sm'
+                    }">
+                        <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-2xl">${crop.icon}</div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">${crop.name[currentLang]}</p>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${crop.seasonBadge}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCrop(cropId) {
+            selectedCropId = cropId;
+            renderCropGrid();
+            renderCropDetail();
+            resetCalculatorDefaults();
+            document.getElementById('cropDetailSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Switch Tabs
+        function switchTab(tabName) {
+            activeTab = tabName;
+            ['overview', 'medicine', 'cost'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const content = document.getElementById(`content-${t}`);
+                if (t === tabName) {
+                    btn.classList.add('tab-active');
+                    content.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('tab-active');
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        // Render Selected Crop Complete Details
+        function renderCropDetail() {
+            const crop = cropsData.find(c => c.id === selectedCropId);
+            if (!crop) return;
+
+            const baseCost = crop.costs.reduce((sum, c) => sum + c.amount, 0);
+
+            // Banner
+            document.getElementById('detailIconBox').innerText = crop.icon;
+            document.getElementById('detailName').innerText = crop.name[currentLang];
+            document.getElementById('detailSeasonBadge').innerText = crop.seasonBadge;
+            document.getElementById('detailMeta').innerText = crop.meta[currentLang];
+            document.getElementById('detailBaseCost').innerText = formatINR(baseCost);
+            document.getElementById('detailBaseYield').innerText = `${crop.avgYield} ${crop.unit[currentLang]}`;
+
+            // Overview Info
+            document.getElementById('detailSoil').innerText = crop.soil[currentLang];
+            document.getElementById('detailWater').innerText = crop.water[currentLang];
+            document.getElementById('detailSowing').innerText = crop.sowing[currentLang];
+
+            // Growth Timeline
+            document.getElementById('growthTimeline').innerHTML = crop.stages.map((st, idx) => `
+                <div class="relative pl-6">
+                    <div class="w-5 h-5 rounded-full bg-kisan-600 border-4 border-white shadow absolute -left-[12px] top-1"></div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 hover:border-kisan-400 transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-sm sm:text-base font-bold text-slate-800">${idx + 1}. ${st.name[currentLang]}</h4>
+                            <span class="px-2.5 py-0.5 rounded-full bg-kisan-100 text-kisan-800 text-[11px] font-bold">${st.days}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5">${st.desc[currentLang]}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            // Pests & Medicines
+            document.getElementById('pestGrid').innerHTML = crop.pests.map(p => {
+                const badgeColor = p.type === 'Insect' ? 'bg-red-100 text-red-800' : p.type === 'Disease' ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800';
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="text-sm sm:text-base font-bold text-slate-800">${p.name[currentLang]}</h4>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeColor}">${p.type}</span>
+                        </div>
+                        <div class="bg-kisan-50 rounded-xl p-2.5 border border-kisan-100 text-xs sm:text-sm">
+                            <span class="font-bold text-kisan-900">💊 Medicine:</span> <span class="font-semibold text-slate-800">${p.med}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                            <div><span class="font-bold text-slate-700">Dose:</span> ${p.dose}</div>
+                            <div><span class="font-bold text-slate-700">When:</span> ${p.timing[currentLang]}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Fertilizers Table
+            document.getElementById('fertilizerTableBody').innerHTML = crop.fertilizers.map(f => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-bold text-slate-800">${f.name}</td>
+                    <td class="px-4 py-3 font-semibold text-kisan-700">${f.dose}</td>
+                    <td class="px-4 py-3 text-slate-600">${f.timing[currentLang]}</td>
+                </tr>
+            `).join('');
+
+            // Unit labels in Calculator
+            document.querySelectorAll('.unit-label').forEach(el => {
+                el.innerText = crop.unit[currentLang];
+            });
+
+            updateCalculator();
+        }
+
+        // Reset Calculator to Selected Crop's Defaults
+        function resetCalculatorDefaults() {
+            const crop = cropsData.find(c => c.id === selectedCropId);
+            if (!crop) return;
+            document.getElementById('calcAcres').value = 1;
+            document.getElementById('calcYield').value = crop.avgYield;
+            document.getElementById('calcPrice').value = crop.avgPrice;
+            updateCalculator();
+        }
+
+        // Live Profit & Cost Calculator Logic
+        function updateCalculator() {
+            const crop = cropsData.find(c => c.id === selectedCropId);
+            if (!crop) return;
+
+            const acres = parseFloat(document.getElementById('calcAcres').value) || 1;
+            const yieldPerAcre = parseFloat(document.getElementById('calcYield').value) || 0;
+            const pricePerUnit = parseFloat(document.getElementById('calcPrice').value) || 0;
+
+            const costPerAcre = crop.costs.reduce((sum, c) => sum + c.amount, 0);
+            const totalCost = costPerAcre * acres;
+            const totalRevenue = acres * yieldPerAcre * pricePerUnit;
+            const netProfit = totalRevenue - totalCost;
+
+            // Update labels
+            document.getElementById('valAcres').innerText = `${acres} ${acres === 1 ? 'Acre' : 'Acres'}`;
+            document.getElementById('costAcresLabel').innerText = `${acres} ${acres === 1 ? 'Acre' : 'Acres'}`;
+
+            // Update KPIs
+            document.getElementById('resTotalCost').innerText = formatINR(totalCost);
+            document.getElementById('resRevenue').innerText = formatINR(totalRevenue);
+            document.getElementById('resProfit').innerText = formatINR(netProfit);
+
+            const profitCard = document.getElementById('profitCard');
+            const profitText = document.getElementById('resProfit');
+            if (netProfit >= 0) {
+                profitCard.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-4";
+                profitText.className = "text-xl sm:text-2xl font-extrabold text-emerald-800 mt-1";
+            } else {
+                profitCard.className = "bg-red-50 border border-red-200 rounded-2xl p-4";
+                profitText.className = "text-xl sm:text-2xl font-extrabold text-red-800 mt-1";
+            }
+
+            // Visual Bars scaling
+            const maxVal = Math.max(totalCost, totalRevenue, Math.abs(netProfit), 1);
+            document.getElementById('barValCost').innerText = formatINR(totalCost);
+            document.getElementById('barValRev').innerText = formatINR(totalRevenue);
+            document.getElementById('barValProfit').innerText = formatINR(netProfit);
+
+            document.getElementById('barCost').style.width = `${Math.min(100, (totalCost / maxVal) * 100)}%`;
+            document.getElementById('barRev').style.width = `${Math.min(100, (totalRevenue / maxVal) * 100)}%`;
+            document.getElementById('barProfit').style.width = `${Math.min(100, (Math.abs(netProfit) / maxVal) * 100)}%`;
+            document.getElementById('barProfit').className = `h-full rounded-full transition-all duration-500 ${netProfit >= 0 ? 'bg-emerald-500' : 'bg-red-600'}`;
+
+            // Profit Margin / ROI text
+            const roi = totalCost > 0 ? ((netProfit / totalCost) * 100).toFixed(1) : 0;
+            const marginText = currentLang === 'en'
+                ? `Estimated Return on Investment (ROI): ${roi}% • Profit per Acre: ${formatINR(netProfit / acres)}`
+                : `Anumanit Munafa (ROI): ${roi}% • Prati Acre Munafa: ${formatINR(netProfit / acres)}`;
+            document.getElementById('profitMarginText').innerText = marginText;
+
+            // Update Detailed Cost Breakdown Table
+            document.getElementById('costTableBody').innerHTML = crop.costs.map(c => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 font-medium text-slate-800">${c.item[currentLang]}</td>
+                    <td class="px-4 py-2.5 text-right text-slate-600">${formatINR(c.amount)}</td>
+                    <td class="px-4 py-2.5 text-right font-bold text-slate-800">${formatINR(c.amount * acres)}</td>
+                </tr>
+            `).join('');
+            document.getElementById('tfPerAcre').innerText = formatINR(costPerAcre);
+            document.getElementById('tfTotal').innerText = formatINR(totalCost);
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            applyTranslations();
+            renderCategories();
+            renderCropGrid();
+            resetCalculatorDefaults();
+            renderCropDetail();
+        };
+    </script>
+</body>
+</html>
